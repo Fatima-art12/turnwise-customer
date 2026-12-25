@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { QRCodeSVG } from 'qrcode.react'
 import './App.css'
 
 // Shop ki maalumat (abhi sample, baad me backend se aayegi)
@@ -127,10 +128,15 @@ function App() {
           </div>
 
           <div className="qr-row">
-            <div className="qr">QR</div>
-            <p className="muted">
-              Show this QR at the shop to check in. (Real QR code comes later.)
-            </p>
+            <div className="qr">
+              <QRCodeSVG
+                value={'TURNWISE:' + token.label}
+                size={84}
+                bgColor="#fef6e0"
+                fgColor="#1a1f2b"
+              />
+            </div>
+            <p className="muted">Show this QR at the shop to check in.</p>
           </div>
 
           <button type="button" className="outline" onClick={handleCancel}>
