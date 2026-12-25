@@ -243,6 +243,11 @@ h1 {
   background: #2a3042;
 }
 
+.token-card.ready {
+  border: 2px solid #cca96b;
+  background: #33384a;
+}
+
 .token-top {
   display: flex;
   justify-content: space-between;
@@ -256,6 +261,10 @@ h1 {
   color: #1a1f2b;
   font-size: 15px;
   font-weight: 700;
+}
+
+.pill.ready {
+  background: #fef6e0;
 }
 
 .token-number {
@@ -294,6 +303,22 @@ h1 {
   justify-content: center;
   font-size: 22px;
   font-weight: 800;
+}
+
+.demo {
+  height: 46px;
+  border-radius: 14px;
+  border: 1px dashed #c9c2b0;
+  background: transparent;
+  color: #c9c2b0;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.demo:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .outline {

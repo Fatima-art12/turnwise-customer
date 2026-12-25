@@ -12,6 +12,16 @@ function tokenLabel(personName, number) {
   return firstLetter + '-' + number
 }
 
+// Naam ko theek shakal dena: har lafz ka pehla harf bara, baqi chhote.
+// Jaise 'aLI khan' -> 'Ali Khan'
+function niceName(text) {
+  return text
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ')
+}
+
 // Abhi jis customer ki service chal rahi hai (sample, baad me backend se aayega)
 const serving = { name: 'Ahmed', number: 104, service: 'Haircut' }
 
@@ -69,17 +79,31 @@ function App() {
   const phoneOk = phone.length === 11
   const canBook = nameOk && phoneOk
 
+  // In teen cheezon ke liye nayi yaaddasht nahi chahiye:
+  // ye sab token ke "ahead" number se nikal aati hain
+  const ahead = token ? token.ahead : 0
+  const isTurn = token !== null && ahead === 0
+
+  // Intezar ka andaza (sample formula): har banday ke liye lagbhag 8 se 12 min
+  const waitText = isTurn
+    ? 'Your turn now'
+    : 'About ' + ahead * 8 + ' to ' + ahead * 12 + ' min'
+
   // button dabane par ye chalega: naya token banao aur yaad rakho
   function handleBook() {
     const nextNumber = 105 // abhi sample, baad me backend dega
     setToken({
       label: tokenLabel(name, nextNumber), // jaise F-105
-      name: name.trim(),
+      name: niceName(name), // jaise Ali Khan
       service: selected.name,
       minutes: selected.minutes,
       ahead: 3,
-      range: 'About 25 to 35 min',
     })
+  }
+
+  // demo: staff ne agla customer bulaya, to aage wale ek kam ho gaye
+  function handleNext() {
+    setToken({ ...token, ahead: Math.max(0, token.ahead - 1) })
   }
 
   // cancel dabane par token hata do, to booking wali screen wapas aa jayegi
@@ -109,22 +133,34 @@ function App() {
 
       {/* Agar token ban chuka hai to My Token dikhao, warna booking wali screen */}
       {token ? (
-        <section className="token-card">
+        <section className={isTurn ? 'token-card ready' : 'token-card'}>
           <div className="token-top">
             <p className="muted">Your online token</p>
-            <span className="pill">Waiting</span>
+            <span className={isTurn ? 'pill ready' : 'pill'}>
+              {isTurn ? 'Your turn' : 'Waiting'}
+            </span>
           </div>
 
           <p className="token-number">{token.label}</p>
           <p className="token-line">
             {token.name} | {token.service} ({token.minutes} min)
           </p>
-          <p className="token-line">{token.ahead} people ahead of you</p>
+          <p className="token-line">
+            {isTurn
+              ? 'Please come to the chair now.'
+              : ahead + (ahead === 1 ? ' person' : ' people') + ' ahead of you'}
+          </p>
 
           <div className="wait">
-            <p className="muted">Estimated wait (sample)</p>
-            <p className="range">{token.range}</p>
-            <p className="small muted">Estimate only, not a guarantee.</p>
+            <p className="muted">
+              {isTurn ? 'Status' : 'Estimated wait (sample formula)'}
+            </p>
+            <p className="range">{waitText}</p>
+            <p className="small muted">
+              {isTurn
+                ? 'Show your QR at the chair.'
+                : 'Estimate only, not a guarantee.'}
+            </p>
           </div>
 
           <div className="qr-row">
@@ -139,8 +175,17 @@ function App() {
             <p className="muted">Show this QR at the shop to check in.</p>
           </div>
 
+          <button
+            type="button"
+            className="demo"
+            onClick={handleNext}
+            disabled={isTurn}
+          >
+            Demo: staff calls the next customer
+          </button>
+
           <button type="button" className="outline" onClick={handleCancel}>
-            Cancel token
+            {isTurn ? 'Back to booking' : 'Cancel token'}
           </button>
         </section>
       ) : (
@@ -169,7 +214,7 @@ function App() {
                 }
               />
               <p className="hello">
-                {name.trim() ? 'Hello, ' + name.trim() : ''}
+                {name.trim() ? 'Hello, ' + niceName(name) : ''}
               </p>
             </div>
 
